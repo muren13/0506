@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>麻将计分器</title>
+    <title>温麻倒霉蛋的财神统计器</title>
     <style>
         * {
             margin: 0;
@@ -24,30 +24,38 @@
         .container {
             background: white;
             border-radius: 20px;
-            padding: 30px;
+            padding: 25px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            max-width: 400px;
+            max-width: 480px;
             width: 100%;
         }
         
         h1 {
             text-align: center;
             color: #333;
-            margin-bottom: 30px;
-            font-size: 24px;
+            margin-bottom: 8px;
+            font-size: 20px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #e74c3c;
+            font-size: 13px;
+            margin-bottom: 20px;
+            font-weight: bold;
         }
         
         .display-area {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-            margin-bottom: 30px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
         }
         
         .stat-box {
             background: #f8f9fa;
-            border-radius: 12px;
-            padding: 20px 10px;
+            border-radius: 10px;
+            padding: 12px 5px;
             text-align: center;
             border: 2px solid #e9ecef;
             transition: all 0.3s;
@@ -60,22 +68,23 @@
         }
         
         .stat-label {
-            font-size: 14px;
+            font-size: 11px;
             color: #666;
-            margin-bottom: 8px;
+            margin-bottom: 5px;
+            white-space: nowrap;
         }
         
         .stat-value {
-            font-size: 32px;
+            font-size: 24px;
             font-weight: bold;
             color: #333;
         }
         
         .stat-change {
-            font-size: 12px;
+            font-size: 10px;
             color: #28a745;
-            margin-top: 5px;
-            height: 18px;
+            margin-top: 3px;
+            height: 14px;
             opacity: 0;
             transition: opacity 0.3s;
         }
@@ -84,10 +93,16 @@
             opacity: 1;
         }
         
+        .btn-group-main {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
         .main-btn {
-            width: 100%;
-            padding: 20px;
-            font-size: 20px;
+            flex: 1;
+            padding: 16px;
+            font-size: 17px;
             font-weight: bold;
             color: white;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -95,7 +110,6 @@
             border-radius: 12px;
             cursor: pointer;
             transition: transform 0.2s, box-shadow 0.2s;
-            margin-bottom: 20px;
         }
         
         .main-btn:hover {
@@ -103,8 +117,52 @@
             box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
         }
         
-        .main-btn:active {
-            transform: translateY(0);
+        .undo-btn {
+            padding: 16px 18px;
+            font-size: 15px;
+            font-weight: bold;
+            color: white;
+            background: #6c757d;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .undo-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .undo-btn:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .reset-btn {
+            width: 100%;
+            padding: 10px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        
+        .reset-btn:hover {
+            background: #c82333;
+        }
+        
+        .footer-note {
+            text-align: center;
+            color: #888;
+            font-size: 11px;
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid #e9ecef;
         }
         
         .modal {
@@ -114,7 +172,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.5);
+            background: rgba(0,0,0,0.6);
             justify-content: center;
             align-items: center;
             z-index: 1000;
@@ -126,10 +184,10 @@
         
         .modal-content {
             background: white;
-            padding: 30px;
+            padding: 25px;
             border-radius: 16px;
             text-align: center;
-            max-width: 300px;
+            max-width: 320px;
             width: 90%;
             animation: slideIn 0.3s ease;
         }
@@ -146,9 +204,10 @@
         }
         
         .modal-title {
-            font-size: 20px;
+            font-size: 18px;
             margin-bottom: 20px;
             color: #333;
+            font-weight: bold;
         }
         
         .btn-group {
@@ -159,12 +218,13 @@
         }
         
         .btn {
-            padding: 12px 24px;
+            padding: 12px 20px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
             font-size: 16px;
             transition: all 0.2s;
+            min-width: 60px;
         }
         
         .btn-yes {
@@ -180,7 +240,6 @@
         .btn-caishen {
             background: #ffc107;
             color: #333;
-            min-width: 60px;
         }
         
         .btn:hover {
@@ -188,41 +247,39 @@
             opacity: 0.9;
         }
         
-        .reset-btn {
-            width: 100%;
-            padding: 12px;
-            background: #6c757d;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            margin-top: 10px;
-        }
-        
         .history {
-            margin-top: 20px;
-            padding-top: 20px;
+            margin-top: 15px;
+            padding-top: 12px;
             border-top: 1px solid #e9ecef;
+            max-height: 120px;
+            overflow-y: auto;
         }
         
         .history-title {
-            font-size: 14px;
+            font-size: 12px;
             color: #666;
-            margin-bottom: 10px;
+            margin-bottom: 6px;
+            font-weight: bold;
         }
         
         .history-item {
-            font-size: 13px;
-            color: #888;
-            padding: 5px 0;
+            font-size: 11px;
+            color: #666;
+            padding: 3px 0;
             border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .step-indicator {
+            font-size: 12px;
+            color: #667eea;
+            margin-bottom: 10px;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🀄 麻将计分器</h1>
+        <h1>🀄 温麻倒霉蛋的财神统计器</h1>
+        <div class="subtitle">怡情娱乐，请勿赌博</div>
         
         <div class="display-area">
             <div class="stat-box" id="panBox">
@@ -235,20 +292,32 @@
                 <div class="stat-value" id="huCount">0</div>
                 <div class="stat-change" id="huChange"></div>
             </div>
-            <div class="stat-box" id="caishenBox">
-                <div class="stat-label">财神数</div>
-                <div class="stat-value" id="caishenCount">0</div>
-                <div class="stat-change" id="caishenChange"></div>
+            <div class="stat-box" id="globalCaishenBox">
+                <div class="stat-label">全局财神</div>
+                <div class="stat-value" id="globalCaishenCount">0</div>
+                <div class="stat-change" id="globalCaishenChange"></div>
+            </div>
+            <div class="stat-box" id="myCaishenBox">
+                <div class="stat-label">我的财神</div>
+                <div class="stat-value" id="myCaishenCount">0</div>
+                <div class="stat-change" id="myCaishenChange"></div>
             </div>
         </div>
         
-        <button class="main-btn" onclick="startRound()">开始新一盘</button>
+        <div class="btn-group-main">
+            <button class="main-btn" onclick="startRound()">开始新一盘</button>
+            <button class="undo-btn" id="undoBtn" onclick="undo()" disabled>撤销</button>
+        </div>
         
         <button class="reset-btn" onclick="resetAll()">重置所有数据</button>
         
         <div class="history" id="historyArea" style="display: none;">
-            <div class="history-title">本局记录</div>
+            <div class="history-title">本局记录（最近10条）</div>
             <div id="historyList"></div>
+        </div>
+        
+        <div class="footer-note">
+            温麻专用 | 记录每一把的倒霉时刻 😂
         </div>
     </div>
 
@@ -263,15 +332,27 @@
         </div>
     </div>
 
-    <!-- 财神数弹窗 -->
-    <div class="modal" id="caishenModal">
+    <!-- 全局财神数弹窗 -->
+    <div class="modal" id="globalCaishenModal">
         <div class="modal-content">
-            <div class="modal-title">选择财神数量</div>
+            <div class="step-indicator">步骤 1/2</div>
+            <div class="modal-title">全局共有几个财神？</div>
             <div class="btn-group">
-                <button class="btn btn-caishen" onclick="setCaishen(0)">0</button>
-                <button class="btn btn-caishen" onclick="setCaishen(1)">1</button>
-                <button class="btn btn-caishen" onclick="setCaishen(2)">2</button>
-                <button class="btn btn-caishen" onclick="setCaishen(3)">3</button>
+                <button class="btn btn-caishen" onclick="setGlobalCaishen(0)">0</button>
+                <button class="btn btn-caishen" onclick="setGlobalCaishen(1)">1</button>
+                <button class="btn btn-caishen" onclick="setGlobalCaishen(2)">2</button>
+                <button class="btn btn-caishen" onclick="setGlobalCaishen(3)">3</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 我的财神数弹窗 -->
+    <div class="modal" id="myCaishenModal">
+        <div class="modal-content">
+            <div class="step-indicator">步骤 2/2</div>
+            <div class="modal-title">我有几个财神？<br><small style="color:#666;font-weight:normal;">（全局共<span id="globalCountDisplay">0</span>个）</small></div>
+            <div class="btn-group" id="myCaishenButtons">
+                <!-- 动态生成按钮 -->
             </div>
         </div>
     </div>
@@ -281,11 +362,19 @@
         let data = {
             pan: 0,
             hu: 0,
-            caishen: 0
+            globalCaishen: 0,  // 全局财神总数
+            myCaishen: 0       // 我的财神数
         };
         
         let history = [];
-        let currentWin = false;
+        let undoStack = [];
+        
+        let currentState = {
+            step: 0,
+            globalCaishen: 0,
+            myCaishen: 0,
+            isWin: false
+        };
 
         // 更新显示
         function updateDisplay(type, change = 0) {
@@ -295,7 +384,6 @@
             
             countEl.textContent = data[type];
             
-            // 显示变化
             if (change !== 0) {
                 changeEl.textContent = change > 0 ? `+${change}` : `${change}`;
                 changeEl.classList.add('show');
@@ -308,51 +396,142 @@
             }
         }
 
+        // 保存到撤销栈
+        function saveToUndo() {
+            const snapshot = {
+                data: {...data},
+                history: [...history],
+                description: getCurrentStepDescription()
+            };
+            undoStack.push(snapshot);
+            document.getElementById('undoBtn').disabled = false;
+            
+            if (undoStack.length > 10) {
+                undoStack.shift();
+            }
+        }
+
+        // 获取当前步骤描述
+        function getCurrentStepDescription() {
+            if (currentState.step === 0) return '开始新一盘';
+            if (currentState.step === 1) return '选择全局财神数';
+            if (currentState.step === 2) return '选择我的财神数';
+            return '未知步骤';
+        }
+
+        // 撤销功能
+        function undo() {
+            if (undoStack.length === 0) return;
+            
+            const snapshot = undoStack.pop();
+            data = snapshot.data;
+            history = snapshot.history;
+            
+            updateDisplay('pan');
+            updateDisplay('hu');
+            updateDisplay('globalCaishen');
+            updateDisplay('myCaishen');
+            updateHistoryDisplay();
+            
+            closeAllModals();
+            
+            currentState = { step: 0, globalCaishen: 0, myCaishen: 0, isWin: false };
+            
+            if (undoStack.length === 0) {
+                document.getElementById('undoBtn').disabled = true;
+            }
+            
+            alert(`已撤销：${snapshot.description}`);
+        }
+
+        // 关闭所有弹窗
+        function closeAllModals() {
+            document.getElementById('winModal').classList.remove('show');
+            document.getElementById('globalCaishenModal').classList.remove('show');
+            document.getElementById('myCaishenModal').classList.remove('show');
+        }
+
         // 开始新一盘
         function startRound() {
-            // 盘数+1
+            saveToUndo();
+            
             data.pan += 1;
             updateDisplay('pan', 1);
             
-            // 弹出是否赢
+            currentState.step = 0;
+            
+            // 先问是否胡牌
             document.getElementById('winModal').classList.add('show');
         }
 
-        // 处理赢牌
+        // 处理赢牌（无论是否胡牌，都要选全局财神）
         function handleWin(isWin) {
-            // 记录当前是否胡牌
-            currentWin = isWin;
-            
+            currentState.isWin = isWin;
             document.getElementById('winModal').classList.remove('show');
             
             if (isWin) {
-                // 胡数+1
                 data.hu += 1;
                 updateDisplay('hu', 1);
             }
             
-            // 无论是否胡牌，都弹出财神选择
-            document.getElementById('caishenModal').classList.add('show');
+            // 无论是否胡牌，都进入步骤1：选全局财神
+            currentState.step = 1;
+            document.getElementById('globalCaishenModal').classList.add('show');
         }
 
-        // 设置财神数
-        function setCaishen(num) {
-            document.getElementById('caishenModal').classList.remove('show');
+        // 设置全局财神数
+        function setGlobalCaishen(num) {
+            currentState.globalCaishen = num;
+            document.getElementById('globalCaishenModal').classList.remove('show');
             
-            // 财神数累加
-            data.caishen += num;
-            updateDisplay('caishen', num);
+            // 累加全局财神数
+            data.globalCaishen += num;
+            updateDisplay('globalCaishen', num);
+            
+            // 进入步骤2：选我的财神
+            currentState.step = 2;
+            showMyCaishenModal(num);
+        }
+
+        // 显示我的财神选择弹窗（动态生成按钮：0到全局数）
+        function showMyCaishenModal(globalNum) {
+            const container = document.getElementById('myCaishenButtons');
+            document.getElementById('globalCountDisplay').textContent = globalNum;
+            
+            container.innerHTML = '';
+            for (let i = 0; i <= globalNum; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-caishen';
+                btn.textContent = i;
+                btn.onclick = function() { setMyCaishen(i); };
+                container.appendChild(btn);
+            }
+            
+            document.getElementById('myCaishenModal').classList.add('show');
+        }
+
+        // 设置我的财神数
+        function setMyCaishen(num) {
+            currentState.myCaishen = num;
+            document.getElementById('myCaishenModal').classList.remove('show');
+            
+            // 累加我的财神数
+            data.myCaishen += num;
+            updateDisplay('myCaishen', num);
             
             // 记录历史
-            addHistory(currentWin, num);
+            addHistory(currentState.isWin, currentState.globalCaishen, num);
+            
+            currentState.step = 0;
         }
 
         // 添加历史记录
-        function addHistory(isWin, caishenNum) {
+        function addHistory(isWin, globalCaishen, myCaishen) {
             const record = {
                 pan: data.pan,
                 win: isWin,
-                caishen: caishenNum,
+                globalCaishen: globalCaishen,
+                myCaishen: myCaishen,
                 time: new Date().toLocaleTimeString('zh-CN', {hour: '2-digit', minute:'2-digit'})
             };
             history.push(record);
@@ -366,33 +545,40 @@
             
             if (history.length > 0) {
                 historyArea.style.display = 'block';
-                historyList.innerHTML = history.slice(-5).reverse().map(item => `
+                historyList.innerHTML = history.slice(-10).reverse().map(item => `
                     <div class="history-item">
-                        第${item.pan}盘 - ${item.win ? '胡牌' : '未胡'} (财神${item.caishen}个) - ${item.time}
+                        第${item.pan}盘 ${item.win?'胡':'没胡'} 全局${item.globalCaishen}我${item.myCaishen} ${item.time}
                     </div>
                 `).join('');
+            } else {
+                historyArea.style.display = 'none';
             }
         }
 
         // 重置所有数据
         function resetAll() {
-            if (confirm('确定要重置所有数据吗？')) {
-                data = { pan: 0, hu: 0, caishen: 0 };
+            if (confirm('确定要重置所有数据吗？撤销记录也会清空！')) {
+                saveToUndo();
+                data = { pan: 0, hu: 0, globalCaishen: 0, myCaishen: 0 };
                 history = [];
+                undoStack = [];
+                currentState = { step: 0, globalCaishen: 0, myCaishen: 0, isWin: false };
+                
                 updateDisplay('pan');
                 updateDisplay('hu');
-                updateDisplay('caishen');
+                updateDisplay('globalCaishen');
+                updateDisplay('myCaishen');
+                
                 document.getElementById('historyArea').style.display = 'none';
                 document.getElementById('historyList').innerHTML = '';
+                document.getElementById('undoBtn').disabled = true;
             }
         }
 
-        // 键盘快捷键支持
+        // 键盘快捷键
         document.addEventListener('keydown', function(e) {
             if (e.code === 'Space' || e.code === 'Enter') {
-                // 如果弹窗未显示，按空格或回车开始新一盘
-                if (!document.getElementById('winModal').classList.contains('show') && 
-                    !document.getElementById('caishenModal').classList.contains('show')) {
+                if (!document.querySelector('.modal.show')) {
                     startRound();
                 }
             }
